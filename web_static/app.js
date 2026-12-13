@@ -157,17 +157,21 @@
         ${stat("Commits · 26 wks", fmt(a.total) + (a.capped ? "+" : ""), `${a.active_weeks}/26 weeks active`)}
       </div>
 
+      <nav class="report-links" aria-label="Jump to report section">
+        ${[["tech","Tech stack"],["complexity","Complexity"],["structure","Structure"],["deps","Dependencies"],["activity","Activity"]].map(([id,label]) =>
+          `<button class="btn btn-sm btn-ghost" data-jump="${id}">${label}</button>`).join("")}
+      </nav>
       <div class="card"><div class="card-head"><h2>At a glance</h2><span class="muted small">Derived only from the measurements below</span></div>
         <ul class="highlights">${highlights(d).map(([k, tag, txt]) => `<li><span class="pill ${k}">${tag}</span><span>${esc(txt)}</span></li>`).join("")}</ul></div>
 
       <div class="row">
-        <div class="card" style="flex: 3 1 520px">${techCard(d.tech)}</div>
-        <div class="card" style="flex: 2 1 380px">${complexityCard(cx)}</div>
+        <div class="card" style="flex: 3 1 520px" id="tech">${techCard(d.tech)}</div>
+        <div class="card" style="flex: 2 1 380px" id="complexity">${complexityCard(cx)}</div>
       </div>
       <div class="card" id="structure">${structureCard(d.structure)}</div>
       <div class="card" id="deps">${depsCard(d.deps)}</div>
       <div class="row">
-        <div class="card chart" style="flex: 3 1 520px">${activityCard(a)}</div>
+        <div class="card chart" style="flex: 3 1 520px" id="activity">${activityCard(a)}</div>
         <div class="card" style="flex: 2 1 320px">${peopleCard(a)}</div>
       </div>`;
   }
@@ -234,10 +238,16 @@
     return `<div class="card-head"><h2>Dependency health</h2><span class="muted small">Read: ${dep.manifests.map(esc).join(", ")}</span></div>
       ${dep.unreadable.map((u) => `<div class="alert warn small">Could not read ${esc(u.path)}: ${esc(u.reason)}</div>`).join("")}
       <div class="chips" style="gap:6px"><span class="pill">${s.total} dependencies</span><span class="pill warn">${s.unpinned} unpinned</span><span class="pill warn">${s.outdated} outdated</span><span class="pill warn">${s.unmaintained} unmaintained</span></div>
+      <div class="health-mix" role="img" aria-label="${s.healthy} healthy, ${s.warning} warnings, ${s["not checked"]} not checked">
+        ${["healthy","warning","not checked"].map(k => `<span style="flex:${Number(s[k]) || 0}"></span>`).join("")}
+      </div>
       <div class="dep-tools">
         <div class="seg" role="group" aria-label="Filter dependencies">${btn("all", "All", s.total)}${btn("warning", "Warnings", s.warning)}${btn("healthy", "Healthy", s.healthy)}${btn("not checked", "Not checked", s["not checked"])}</div>
         <label class="sr" for="dep-q">Search dependencies</label><input id="dep-q" class="input" placeholder="Search packages" value="${esc(depQuery)}">
       </div>
+      <output class="muted small" aria-live="polite">${rows.length} of ${dep.items.length} packages</output>
+      <button class="btn btn-ghost btn-sm" data-package-list ${rows.length?"":"disabled"}>Save visible packages</button>
+      ${depQuery || depFilter !== "all" ? '<button class="btn btn-ghost btn-sm" data-dep-reset="yes">Clear package filters</button>' : ""}
       <div class="table-box"><table><thead><tr><th>Package</th><th>Spec</th><th>Latest</th><th>Last release</th><th>Status</th><th>Issues / note</th></tr></thead><tbody>
         ${rows.map((x) => `<tr><td><b>${esc(x.name)}</b>${x.dev ? ` <span class="pill">dev</span>` : ""}<div class="muted small mono">${esc(x.manifest)}</div></td>
           <td class="mono small">${esc(x.spec || "(any)")}</td><td class="mono small">${esc(x.latest || "—")}</td><td class="mono small">${esc((x.released || "—").slice(0, 10))}</td>
@@ -352,6 +362,13 @@
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, a");
     if (!t) { document.querySelectorAll(".menu-list").forEach((m) => (m.hidden = true)); return; }
+    if (t.dataset.jump) {
+      const target = document.getElementById(t.dataset.jump);
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"start"});
+      return;
+    }
     if (t.dataset.run) { if (location.hash === "#compare") location.hash = "#report"; run(t.dataset.run); }
     else if (t.dataset.retry) run(t.dataset.retry, t.hasAttribute("data-refresh"));
     else if (t.hasAttribute("data-clear-history")) { store.set("history", []); renderHome(); }
@@ -363,6 +380,16 @@
       if (t.dataset.export === "json") download(`${n}_report.json`, JSON.stringify(current, null, 2), "application/json");
       if (t.dataset.export === "csv") download(`${n}_dependencies.csv`, depsCsv(current), "text/csv");
       t.parentElement.hidden = true;
+    }
+    else if (t.hasAttribute("data-package-list")) {
+      const table = $("#deps table");
+      const rows = Array.from(table.rows, row => Array.from(row.cells,cell=>cell.innerText.trim().replace(/\s+/g," ")).join(" · "));
+      download("packages.txt", rows.join("\n"), "text/plain");
+    }
+    else if (t.dataset.depReset) {
+      depFilter = "all"; depQuery = "";
+      $("#deps").innerHTML = depsCard(current.deps);
+      $("#dep-q").focus({preventScroll:true});
     }
     else if (t.dataset.depFilter) { depFilter = t.dataset.depFilter; $("#deps").innerHTML = depsCard(current.deps); }
     else if (t.dataset.sort) { folderSort = t.dataset.sort; $("#structure").innerHTML = structureCard(current.structure); }

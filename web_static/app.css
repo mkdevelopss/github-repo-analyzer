@@ -63,3 +63,13 @@ th button { background: none; border: 0; font: inherit; color: inherit; text-tra
 
 td.num { white-space: nowrap; }
 @media (max-width: 640px) { .grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat b { font-size: 24px; } }
+
+.report-links { display:flex; flex-wrap:wrap; gap:6px; padding:8px; background:var(--sunk); border-radius:12px; }
+.report-links button { background:var(--surface); min-height:40px; }
+:is(#tech,#complexity,#structure,#deps,#activity) { scroll-margin-top:90px; }
+.card[tabindex="-1"]:focus { outline:2px solid var(--accent-ink); outline-offset:3px; }
+
+.health-mix{display:flex;height:10px;overflow:hidden;border-radius:6px;margin:18px 0;background:#95a2ba}
+.health-mix span:first-child{background:#20bb90}
+.health-mix span:nth-child(2){background:#f3ac48}
+#deps output{display:inline-block;margin:8px 0}

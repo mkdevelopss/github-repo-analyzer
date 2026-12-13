@@ -1,5 +1,18 @@
 # GitHub Repository Analyzer CLI
 
+<!-- mk-tour -->
+[![Repo Analyzer product tour](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/projects/repo-analyzer#walkthrough)
+
+**[Watch the 20-second walkthrough](https://muzammil-khalid.vercel.app/projects/repo-analyzer#walkthrough)** · Sample data
+
+### Know where to start reading
+
+Open dependency health, filter to warnings and search for a package. Save visible packages to keep a focused text report.
+
+The subset export follows the visible table. Incomplete package metadata does not imply a package is healthy.
+
+<!-- /mk-tour -->
+
 **Hackathon Task 4: Track B (GitHub Repository Analyzer CLI)**
 
 A command-line tool that takes any public GitHub repository URL and prints a report with five sections:
