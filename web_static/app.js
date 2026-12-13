@@ -231,7 +231,7 @@
         <div class="empty">${dep.manifests.length ? "Manifest files were found, but they declare no dependencies." : "No supported dependency manifest found (requirements*.txt, pyproject.toml, package.json). Dependency health: Not determined."}</div>`;
     }
     const q = depQuery.toLowerCase();
-    const rows = dep.items.filter((x) => (depFilter === "all" || x.status === depFilter) && (!q || x.name.toLowerCase().includes(q)))
+    const rows = dep.items.filter((x) => (depFilter === "all" || x.status === depFilter) && (!q || [x.name,x.manifest,x.spec,...(x.issues || [])].join(" ").toLowerCase().includes(q)))
       .sort((a, b) => ({ warning: 0, healthy: 1, "not checked": 2 }[a.status] - { warning: 0, healthy: 1, "not checked": 2 }[b.status]) || a.name.localeCompare(b.name));
     const cls = { healthy: "good", warning: "warn", "not checked": "" };
     const btn = (k, label, n) => `<button data-dep-filter="${k}" aria-pressed="${depFilter === k}">${label} <span class="mono">${n}</span></button>`;
@@ -243,7 +243,7 @@
       </div>
       <div class="dep-tools">
         <div class="seg" role="group" aria-label="Filter dependencies">${btn("all", "All", s.total)}${btn("warning", "Warnings", s.warning)}${btn("healthy", "Healthy", s.healthy)}${btn("not checked", "Not checked", s["not checked"])}</div>
-        <label class="sr" for="dep-q">Search dependencies</label><input id="dep-q" class="input" placeholder="Search packages" value="${esc(depQuery)}">
+        <label class="sr" for="dep-q">Search dependencies by package, file or issue</label><input id="dep-q" class="input" placeholder="Package, file or issue" value="${esc(depQuery)}">
       </div>
       <output class="muted small" aria-live="polite">${rows.length} of ${dep.items.length} packages</output>
       <button class="btn btn-ghost btn-sm" data-package-list ${rows.length?"":"disabled"}>Save visible packages</button>

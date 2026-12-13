@@ -1,16 +1,18 @@
 # GitHub Repository Analyzer CLI
 
 <!-- mk-tour -->
-[![Repo Analyzer product tour](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/projects/repo-analyzer#walkthrough)
+[![Repo Analyzer walkthrough](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/cinema/analyzer)
 
-**[Watch the 20-second walkthrough](https://muzammil-khalid.vercel.app/projects/repo-analyzer#walkthrough)** · Sample data
+**[Watch the film · 0:30](https://muzammil-khalid.vercel.app/cinema/analyzer)**  ·  [Case study](https://muzammil-khalid.vercel.app/projects/repo-analyzer)  ·  [Pilot checklist](docs/walkthrough/acceptance.md)
 
-### Know where to start reading
+Search dependency names, manifest paths, specifications and issue notes together. The visible list export follows the filters.
 
-Open dependency health, filter to warnings and search for a package. Save visible packages to keep a focused text report.
+```mermaid
+flowchart LR
+ A["Read the repository"] --> B["Inspect dependencies"] --> C["Plan the review"]
+```
 
-The subset export follows the visible table. Incomplete package metadata does not imply a package is healthy.
-
+The film illustrates the core product. The latest controls are documented below and may postdate the recording.
 <!-- /mk-tour -->
 
 **Hackathon Task 4: Track B (GitHub Repository Analyzer CLI)**
